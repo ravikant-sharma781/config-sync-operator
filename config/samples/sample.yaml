@@ -1,0 +1,32 @@
+apiVersion: platform.ravikant-sharma781.github.io/v1alpha1
+kind: ManagedConfig
+metadata:
+  name: demo-app-settings
+spec:
+  data:
+    LOG_LEVEL: info
+    FEATURE_NEW_DASHBOARD: "true"
+    CACHE_TTL_SECONDS: "300"
+  targetDeployment: demo-app
+---
+# A minimal target so the rollout trigger can be observed end to end.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: demo-app
+  template:
+    metadata:
+      labels:
+        app: demo-app
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27-alpine
+          envFrom:
+            - configMapRef:
+                name: demo-app-settings-config
